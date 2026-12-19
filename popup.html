@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Transcript Copier</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Extension icon" class="brand-icon" />
+        <span class="brand-title">Transcript Copier</span>
+      </div>
+      <span id="status-badge" class="badge badge-loading">Loading…</span>
+    </header>
+
+    <div id="video-info" class="video-info hidden">
+      <div id="video-title" class="video-title"></div>
+      <div id="transcript-meta" class="transcript-meta"></div>
+    </div>
+
+    <div id="language-row" class="language-row hidden">
+      <label class="lang-label" for="language-select">Language</label>
+      <select id="language-select" class="lang-select" aria-label="Caption language"></select>
+    </div>
+
+    <div id="message-box" class="message-box hidden"></div>
+
+    <div id="content-area" class="content-area hidden">
+      <div class="controls-row">
+        <label class="toggle-label" for="timestamps-toggle">
+          <input type="checkbox" id="timestamps-toggle" />
+          <span>Include timestamps</span>
+        </label>
+        <span id="track-label" class="track-label"></span>
+      </div>
+
+      <textarea id="transcript-preview" class="preview" readonly spellcheck="false"></textarea>
+
+      <div class="actions">
+        <button id="copy-btn" class="btn btn-primary" type="button">Copy Transcript</button>
+        <button id="download-btn" class="btn btn-secondary" type="button">Save .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="transcript-utils.js"></script>
+  <script src="page-extractor.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
