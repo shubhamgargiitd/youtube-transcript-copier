@@ -255,7 +255,7 @@ test('triggers CC button briefly to harvest pot when requesting an explicit tran
   assert.equal(setTrackArgs.translationLanguage.languageCode, 'es');
   assert.equal(res.trackName, 'Spanish (Translated)');
   assert.deepEqual(res.segments, [
-    { text: 'Hola & bienvenidos', startMs: 3661000, timestamp: '1:01:01' },
+    { text: 'Hola & bienvenidos', startMs: 3661000, durationMs: 1000, timestamp: '1:01:01' },
   ]);
 });
 
@@ -294,7 +294,7 @@ test('reads modern engagement-panel-searchable-transcript DOM with transcript-se
 
   assert.deepEqual(res.segments, [
     { text: 'हे एवरीवन वेलकम बैक', startMs: 0, timestamp: '0:00' },
-    { text: "chrome's एक्सटेंशन", startMs: 0, timestamp: '0:07' },
+    { text: "chrome's एक्सटेंशन", startMs: 7000, timestamp: '0:07' },
   ]);
 });
 
@@ -341,7 +341,7 @@ test('opens legacy DOM transcript panel when closed, extracts segments, and clos
   assert.equal(panelOpened, true);
   assert.equal(panelClosed, true);
   assert.deepEqual(res.segments, [
-    { text: 'Legacy DOM segment & more', startMs: 0, timestamp: '0:04' },
+    { text: 'Legacy DOM segment & more', startMs: 4000, timestamp: '0:04' },
   ]);
 });
 
@@ -393,7 +393,7 @@ test('parses srv1 XML captionTracks and ignores stale movie_player responses aft
   assert.equal(res.videoId, 'newShort123');
   assert.equal(res.title, 'New Short');
   assert.deepEqual(res.segments, [
-    { text: "It's & works → ok", startMs: 1500, timestamp: '0:01' },
+    { text: "It's & works → ok", startMs: 1500, durationMs: 2000, timestamp: '0:01' },
   ]);
 });
 

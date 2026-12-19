@@ -1,51 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
   <title>YouTube Transcript Copier</title>
-  <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand">
-        <img src="icons/icon48.png" alt="Extension icon" class="brand-icon" />
-        <span class="brand-title">Transcript Copier</span>
-      </div>
-      <span id="status-badge" class="badge badge-loading">Loading…</span>
-    </header>
-
-    <div id="video-info" class="video-info hidden">
-      <div id="video-title" class="video-title"></div>
-      <div id="transcript-meta" class="transcript-meta"></div>
-    </div>
-
-    <div id="language-row" class="language-row hidden">
-      <label class="lang-label" for="language-select">Language</label>
-      <select id="language-select" class="lang-select" aria-label="Caption language"></select>
-    </div>
-
-    <div id="message-box" class="message-box hidden"></div>
-
-    <div id="content-area" class="content-area hidden">
-      <div class="controls-row">
-        <label class="toggle-label" for="timestamps-toggle">
-          <input type="checkbox" id="timestamps-toggle" />
-          <span>Include timestamps</span>
-        </label>
-        <span id="track-label" class="track-label"></span>
-      </div>
-
-      <textarea id="transcript-preview" class="preview" readonly spellcheck="false"></textarea>
-
-      <div class="actions">
-        <button id="copy-btn" class="btn btn-primary" type="button">Copy Transcript</button>
-        <button id="download-btn" class="btn btn-secondary" type="button">Save .txt</button>
-      </div>
-    </div>
+  <header>
+    <img src="icons/icon48.png" width="23" height="23" alt="">
+    <strong>Transcript Copier</strong>
+    <span id="status-badge" class="badge badge-loading" role="status">Loading…</span>
+    <button id="refresh" title="Reload captions from YouTube" aria-label="Reload captions" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>
+    </button>
+  </header>
+  <section id="video-info" class="hidden">
+    <h1 id="video-title" dir="auto"></h1>
+    <div class="meta"><span id="transcript-meta"></span><span id="track-label"></span></div>
+  </section>
+  <div id="message-box" role="alert" class="hidden"></div>
+  <div class="fields">
+    <label id="language-row" class="hidden">Language<select id="language-select"></select></label>
+    <label id="format-row" class="hidden">Format
+      <select id="format">
+        <option value="plain">Plain text</option>
+        <option value="paragraphs">Paragraphs</option>
+        <option value="timestamps">Timestamps</option>
+        <option value="md">Markdown links</option>
+        <option value="srt">Subtitles · SRT</option>
+        <option value="vtt">Subtitles · VTT</option>
+      </select>
+    </label>
   </div>
-
+  <main id="content-area" class="hidden">
+    <div class="reader">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="query" placeholder="Find in transcript" aria-label="Find in transcript">
+        <span id="count" role="status"></span>
+      </div>
+      <textarea id="transcript-preview" dir="auto" aria-label="Full transcript" readonly spellcheck="false"></textarea>
+      <div id="results" class="hidden"></div>
+    </div>
+    <div class="options">
+      <label><input type="checkbox" id="source"> Include title &amp; URL</label>
+      <label title="Copy on open, language changes and formatting changes"><input type="checkbox" id="auto"> Auto-copy</label>
+    </div>
+    <div class="actions">
+      <button id="copy-btn">Copy Transcript</button>
+      <button id="download-btn">Save .txt</button>
+    </div>
+  </main>
   <script src="transcript-utils.js"></script>
   <script src="page-extractor.js"></script>
   <script src="popup.js"></script>

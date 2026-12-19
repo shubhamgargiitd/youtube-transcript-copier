@@ -4,6 +4,10 @@
  * Must remain completely self-contained with no external closure dependencies.
  */
 async function extractTranscriptFromPage(options = {}) {
+  if (!['www.youtube.com', 'youtube.com', 'm.youtube.com'].includes(new URL(window.location.href).hostname)) {
+    return { error: 'Open a YouTube video page to copy its transcript.' };
+  }
+  const request = (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(6000) });
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const formatMs = (ms) => {
@@ -32,15 +36,14 @@ async function extractTranscriptFromPage(options = {}) {
       if (entity[0] === '#') {
         const isHex = entity[1] === 'x' || entity[1] === 'X';
         const code = parseInt(entity.slice(isHex ? 2 : 1), isHex ? 16 : 10);
-        return Number.isFinite(code) ? String.fromCodePoint(code) : match;
+        return Number.isFinite(code) && code <= 0x10ffff ? String.fromCodePoint(code) : match;
       }
       return named[entity] ?? match;
     });
   };
 
   const cleanText = (text) =>
-    decodeEntities(String(text || ''))
-      .replace(/<[^>]*>/g, ' ')
+    decodeEntities(String(text || '').replace(/<\/?(?:i|b|u|s|font|br|ruby|rt)\b[^>]*>/gi, ' '))
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -83,7 +86,7 @@ async function extractTranscriptFromPage(options = {}) {
   const fetchWatchHtml = async () => {
     if (cachedWatchHtml !== null) return cachedWatchHtml;
     try {
-      const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
+      const res = await request(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
         credentials: 'include',
       });
       cachedWatchHtml = res.ok ? await res.text() : '';
@@ -143,6 +146,12 @@ async function extractTranscriptFromPage(options = {}) {
     return null;
   };
 
+  const makeSegment = (text, startMs, duration) => {
+    const segment = { text, startMs, timestamp: formatMs(startMs) };
+    if (Number.isFinite(duration) && duration > 0) segment.durationMs = Math.round(duration);
+    return segment;
+  };
+
   const parseTimedTextPayload = (raw) => {
     const trimmed = String(raw || '').trim();
     if (!trimmed) return [];
@@ -157,7 +166,7 @@ async function extractTranscriptFromPage(options = {}) {
           const text = cleanText(ev.segs.map((s) => s.utf8 || '').join(''));
           if (!text) continue;
           const startMs = Number(ev.tStartMs || 0);
-          segments.push({ text, startMs, timestamp: formatMs(startMs) });
+          segments.push(makeSegment(text, startMs, Number(ev.dDurationMs)));
         }
         return segments;
       } catch {
@@ -173,7 +182,7 @@ async function extractTranscriptFromPage(options = {}) {
       const startMs = Math.round(parseFloat(m[1]) * 1000);
       const text = cleanText(m[2]);
       if (text) {
-        segments.push({ text, startMs, timestamp: formatMs(startMs) });
+        segments.push(makeSegment(text, startMs, Number(m[0].match(/\bdur="([^"]+)"/)?.[1]) * 1000));
       }
     }
     if (segments.length > 0) return segments;
@@ -184,7 +193,7 @@ async function extractTranscriptFromPage(options = {}) {
       const startMs = Number(m[1]);
       const text = cleanText(m[2]);
       if (text) {
-        segments.push({ text, startMs, timestamp: formatMs(startMs) });
+        segments.push(makeSegment(text, startMs, Number(m[0].match(/\bd="(\d+)"/)?.[1])));
       }
     }
     return segments;
@@ -195,7 +204,7 @@ async function extractTranscriptFromPage(options = {}) {
     try {
       const urlObj = new URL(rawUrl, 'https://www.youtube.com');
       urlObj.searchParams.set('fmt', 'json3');
-      const res = await fetch(urlObj.toString(), { credentials: 'include' });
+      const res = await request(urlObj.toString(), { credentials: 'include' });
       if (res.ok) {
         const segs = parseTimedTextPayload(await res.text());
         if (segs.length > 0) return segs;
@@ -205,7 +214,7 @@ async function extractTranscriptFromPage(options = {}) {
     }
 
     try {
-      const res = await fetch(rawUrl, { credentials: 'include' });
+      const res = await request(rawUrl, { credentials: 'include' });
       if (res.ok) {
         return parseTimedTextPayload(await res.text());
       }
@@ -233,7 +242,7 @@ async function extractTranscriptFromPage(options = {}) {
     if (renderer?.translationLanguages) translationLanguages = renderer.translationLanguages;
   }
 
-  if (!webTracks || translationLanguages.length === 0) {
+  if (!webTracks || (translationLanguages.length === 0 && webTracks.some((t) => t.isTranslatable))) {
     const html = await fetchWatchHtml();
     if (html) {
       if (!webTracks) webTracks = parseJsonArrayAt(html, 'captionTracks');
@@ -253,7 +262,7 @@ async function extractTranscriptFromPage(options = {}) {
         androidTracksCache = [];
         return androidTracksCache;
       }
-      const res = await fetch(
+      const res = await request(
         `https://www.youtube.com/youtubei/v1/player?key=${encodeURIComponent(apiKey)}`,
         {
           method: 'POST',
@@ -489,6 +498,11 @@ async function extractTranscriptFromPage(options = {}) {
     return u.toString();
   };
 
+  const parseTimestamp = (stamp) => {
+    const parts = stamp.split(':');
+    return parts.reduce((seconds, n) => seconds * 60 + Number(n), 0) * 1000 || 0;
+  };
+
   const readDomSegments = () => {
     const panelSelectors = [
       'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-searchable-transcript"]',
@@ -514,7 +528,7 @@ async function extractTranscriptFromPage(options = {}) {
         const text = cleanText(
           node.querySelector('span[role="text"], .yt-core-attributed-string')?.textContent || ''
         );
-        if (text) segs.push({ text, startMs: 0, timestamp: ts });
+        if (text) segs.push({ text, startMs: parseTimestamp(ts), timestamp: ts });
       }
       if (segs.length > 0) return segs;
     }
@@ -525,7 +539,7 @@ async function extractTranscriptFromPage(options = {}) {
       for (const node of legacyNodes) {
         const ts = node.querySelector('.segment-timestamp')?.textContent?.trim() || '0:00';
         const text = cleanText(node.querySelector('.segment-text')?.textContent || '');
-        if (text) segs.push({ text, startMs: 0, timestamp: ts });
+        if (text) segs.push({ text, startMs: parseTimestamp(ts), timestamp: ts });
       }
       if (segs.length > 0) return segs;
     }
@@ -660,8 +674,10 @@ async function extractTranscriptFromPage(options = {}) {
       }
     }
 
-    const directWeb = await tryWeb(initialInfo);
-    if (directWeb) return directWeb;
+    if (!initialInfo.exactTranslatedUrl && !initialInfo.pot) {
+      const directWeb = await tryWeb(initialInfo);
+      if (directWeb) return directWeb;
+    }
 
     // Harvest a live pot token by briefly toggling player CC
     const ccBtn = document.querySelector('.ytp-subtitles-button');
@@ -730,8 +746,10 @@ async function extractTranscriptFromPage(options = {}) {
   }
 
   // Final fallback: read YouTube's transcript panel DOM
-  if (!segments && !options?.targetLang?.isTranslated) {
+  if (!segments && !options?.targetLang) {
     segments = await tryDomTranscriptPanel();
+    // The panel can display a different language than the requested track.
+    if (segments) usedTarget = null;
   }
 
   if (!segments || segments.length === 0) {
@@ -749,7 +767,7 @@ async function extractTranscriptFromPage(options = {}) {
   return {
     videoId,
     title,
-    trackName: usedTarget?.isTranslated ? `${usedTarget.name} (Translated)` : usedTarget?.name || '',
+    trackName: !usedTarget ? 'YouTube panel' : usedTarget.isTranslated ? `${usedTarget.name} (Translated)` : usedTarget?.name || '',
     availableLanguages,
     selectedLanguageKey: usedTarget?.key || '',
     segments,
