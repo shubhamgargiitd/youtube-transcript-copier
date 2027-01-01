@@ -2,7 +2,7 @@
 
 Copy, search and download captions from YouTube videos in desktop Chrome. No terminal, Node.js or build step is needed to install it.
 
-**[Download Transcript-Copier.zip](https://github.com/shubhamgargiitd/yt_transcript_ext/releases/latest/download/Transcript-Copier.zip)** · [Release notes](CHANGELOG.md)
+**[Download Transcript-Copier.zip](https://github.com/shubhamgargiitd/youtube-transcript-copier/releases/latest/download/Transcript-Copier.zip)** · [Release notes](CHANGELOG.md)
 
 ## Install in Chrome
 
