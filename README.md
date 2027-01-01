@@ -6,7 +6,7 @@ Copy, search and download captions from YouTube videos in desktop Chrome. No ter
 
 ## Install in Chrome
 
-1. Sign in to GitHub with access to this private repository. Download the ZIP above. If you already have the project folder, skip to step 3.
+1. Download the ZIP above. If you already have the project folder, skip to step 3.
 2. In Windows File Explorer, right-click the ZIP and choose **Extract All**. Pick a folder you can keep, such as `Documents\Transcript-Copier`. On macOS, double-click the ZIP to extract it.
 3. Paste `chrome://extensions` into Chrome’s address bar and press **Enter**.
 4. Turn on **Developer mode** in the upper right, then click **Load unpacked** in the upper left.
@@ -27,7 +27,7 @@ Chrome does not automatically update this unpacked extension. Download and extra
 
 | Problem | What to try |
 | --- | --- |
-| GitHub shows a 404 | Sign in with an account that has repository access. You can also use **Code → Download ZIP** on the repository page. |
+| Download link fails | Open [Releases](https://github.com/shubhamgargiitd/youtube-transcript-copier/releases) and choose **Transcript-Copier.zip** under Assets. |
 | Chrome cannot find the manifest | Extract the ZIP first. Open any nested folder until you see `manifest.json` next to `popup.html`. Select that folder in **Load unpacked**. |
 | No icon appears | Check that the extension is enabled, then open Chrome’s puzzle-piece menu. |
 | No transcript appears | Try the example video above. Refresh YouTube and reopen the popup. Videos without captions may have no transcript. |
@@ -54,3 +54,7 @@ Chrome local extension storage holds preferences. Session storage holds up to th
 
 No build step or dependencies are required. Run `node --test` with Node.js 22 from this directory.
 
+
+## License
+
+[MIT](LICENSE)

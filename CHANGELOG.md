@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.2](https://github.com/shubhamgargiitd/youtube-transcript-copier/compare/v1.1.1...v1.1.2) — 2027-01-02
+
+### Changed
+- Download the extension without a GitHub account. The installation guide and release links now point to the public repository.
+- The source code and extension ZIP now include the MIT license.
+
+Extension behavior and permissions are unchanged. If you already use 1.1.1, no update is required. To install this patch, replace the files in your extension folder and click **Reload** at `chrome://extensions`.
+
 ## [1.1.1](https://github.com/shubhamgargiitd/youtube-transcript-copier/compare/v1.1.0...v1.1.1) — 2026-12-19
 
 ### Added
